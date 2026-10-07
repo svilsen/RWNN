@@ -3,7 +3,7 @@
 
 #' @title RWNN: Random Weight Neural Networks
 #'
-#' @author Søren B. Vilsen <svilsen@math.aau.dk>
+#' @author Søren B. Vilsen <svilsen@mp.aau.dk>
 #' 
 #' @importFrom Rcpp evalCpp
 #' 
