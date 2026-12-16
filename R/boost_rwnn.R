@@ -41,9 +41,6 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
         control$include_data <- FALSE
     }
     
-    if (is.null(control[["boost_schedule"]])) {
-        control$boost_schedule <- TRUE
-    }
     
     dc <- data_checks(y, X)
     
@@ -101,7 +98,7 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
     for (b in seq_len(B)) {
         # Update residual
         if (b > 1) {
-            y_b <- y_b - w[b] * predict(objects[[b - 1]], newdata = X)
+            y_b <- y_b - w[b - 1] * predict(objects[[b - 1]], newdata = X)
         }
         
         # Stochastic boosting
@@ -123,7 +120,7 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
     ##
     object <- list(
         formula = NULL,
-        data = list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))), 
+        data = list(X = X, y = y, C = if (type == "regression") NA else colnames(y)), 
         models = objects, 
         weights = w, 
         method = "boosting"

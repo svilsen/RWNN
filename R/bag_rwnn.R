@@ -72,7 +72,7 @@ bag_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, method
     ##
     object <- list(
         formula = NULL,
-        data = list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))), 
+        data = list(X = X, y = y, C = if (type == "regression") NA else colnames(y)), 
         models = objects, 
         weights = rep(1L / B, B), 
         method = "bagging"

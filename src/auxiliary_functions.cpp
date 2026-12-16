@@ -128,19 +128,23 @@ std::vector<std::string> classify_cpp(const arma::mat &y, const std::vector<std:
         //
         const arma::rowvec & y_n = y.row(n);
         
-        //
+        // Index of the largest (i) and second largest (j) prediction
         int i = 0; 
         int j = 1; 
+        if (y_n[1] > y_n[0]) {
+            i = 1; 
+            j = 0;
+        }
         
-        //
-        double m = y_n[i] - y_n[j]; 
-        
+        // Number of predictions exceeding the threshold
         int s = 0; 
-        if (y_n[i] > t) {
+        if (y_n[0] > t) {
             s += 1;
         }
         
-        bool c = false;
+        if (y_n[1] > t) {
+            s += 1;
+        }
         
         //
         for (int k = 2; k < d; k++) {
@@ -153,23 +157,14 @@ std::vector<std::string> classify_cpp(const arma::mat &y, const std::vector<std:
             if (y_n[k] > y_n[i]) {
                 j = i; 
                 i = k; 
-                
-                c = true;
             }
             else if (y_n[k] > y_n[j]) {
                 j = k;
-                
-                c = true;
-            }
-            else {
-                c = true;
-            }
-            
-            //
-            if (c) {
-                m = y_n[i] - y_n[j];
             }
         }
+        
+        // Margin between largest and second largest prediction
+        const double m = y_n[i] - y_n[j];
         
         // 
         if (s < 1) {

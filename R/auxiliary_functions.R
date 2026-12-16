@@ -203,12 +203,14 @@ predict.ERWNN <- function(object, ...) {
     type <- dots[["type"]]
     if (is.null(type)) {
         type <- "mean"
-    } else if (!is.null(dots[["class"]])) {
+    } else {
+        type <- tolower(type)
+    }
+    
+    if (!is.null(dots[["class"]])) {
         if (dots[["class"]] %in% c("v", "vote", "voting")) {
             type <- "all"
         }
-    } else {
-        type <- tolower(type)
     }
     
     #
@@ -273,7 +275,7 @@ predict.ERWNN <- function(object, ...) {
             if (!is.null(dots[["class"]])) {
                 if (dots[["class"]] %in% c("v", "vote", "voting")) {
                     y_new <- do.call("cbind", y_new)
-                    y_new <- apply(y_new, 1, mode)
+                    y_new <- apply(y_new, 1, function(x) names(which.max(table(x))))
                 }
             }
         }

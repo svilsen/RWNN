@@ -166,7 +166,7 @@ ae_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, method = "l1", t
     ## Return object
     object <- list(
         formula = NULL,
-        data = if(control$include_data) list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))) else NULL, 
+        data = if(control$include_data) list(X = X, y = y, C = if (type == "regression") NA else colnames(y)) else NULL, 
         n_hidden = n_hidden, 
         activation = activation, 
         lnorm = lnorm,

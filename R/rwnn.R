@@ -293,7 +293,7 @@ rwnn_matrix <- function(X, y, n_hidden = c(), lambda = 0, type = NULL, control =
     ## Return object
     object <- list(
         formula = NULL,
-        data = if(control$include_data) list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))) else NULL, 
+        data = if(control$include_data) list(X = X, y = y, C = if (type == "regression") NA else colnames(y)) else NULL, 
         n_hidden = n_hidden, 
         activation = activation, 
         lnorm = lnorm, 

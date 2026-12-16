@@ -84,7 +84,7 @@ stack_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, opti
     control <- do.call(control_rwnn, control)
     
     if (optimise) {
-        if ((is.null(folds) | folds < 1) & (control[["lnorm"]] != "l1")) {
+        if ((is.null(folds) || folds < 1) && (control[["lnorm"]] != "l1")) {
             loocv <- TRUE
         }
         else {
@@ -154,7 +154,7 @@ stack_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, opti
     ##
     object <- list(
         formula = NULL,
-        data = list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))), 
+        data = list(X = X, y = y, C = if (type == "regression") NA else colnames(y)), 
         models = objects, 
         weights = w, 
         method = "stacking"

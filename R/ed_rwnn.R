@@ -93,7 +93,7 @@ ed_rwnn_matrix <- function(X, y, n_hidden, lambda = 0, method = NULL, type = NUL
     
     object <- list(
         formula = NULL,
-        data = list(X = X, y = y, C = ifelse(type == "regression", NA, colnames(y))), 
+        data = list(X = X, y = y, C = if (type == "regression") NA else colnames(y)), 
         models = objects, 
         weights = rep(1L / length(n_hidden), length(n_hidden)), 
         method = "ed"
