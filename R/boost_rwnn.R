@@ -18,7 +18,7 @@
 #' @param control A list of additional arguments passed to the \link{control_rwnn} function.
 #' 
 #' @details
-#' #' The gradient booting weights are dependent on both the learning rate, \eqn{\varepsilon}, the number of models included in the ensemble, \eqn{B}, and the choice of \code{schedule}:
+#' The ensemble is initialised at the mean of the target, i.e., \eqn{f_0 = \bar{y}}, and each model is trained on the residuals of the current ensemble. The gradient boosting weights are dependent on both the learning rate, \eqn{\varepsilon}, the number of models included in the ensemble, \eqn{B}, and the choice of \code{schedule}:
 #' \describe{
 #'     \item{\code{NULL}}{\deqn{w_b = \varepsilon}}
 #'     \item{\code{"linear"}}{\deqn{w_b = \frac{\varepsilon}{b}}}
@@ -93,7 +93,10 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
     
     ##
     N <- nrow(X)
-    y_b <- y
+    
+    # Initialising the ensemble at the mean of the target, f_0 = mean(y)
+    f_0 <- colMeans(y)
+    y_b <- sweep(y, 2, f_0)
     objects <- vector("list", B)
     for (b in seq_len(B)) {
         # Update residual
@@ -123,6 +126,7 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
         data = list(X = X, y = y, C = if (type == "regression") NA else colnames(y)), 
         models = objects, 
         weights = w, 
+        intercept = f_0, 
         method = "boosting"
     )  
     

@@ -59,7 +59,7 @@ An \link{ERWNN-object}.
 Use gradient boosting to create ensemble random weight neural network models.
 }
 \details{
-#' The gradient booting weights are dependent on both the learning rate, \eqn{\varepsilon}, the number of models included in the ensemble, \eqn{B}, and the choice of \code{schedule}:
+The ensemble is initialised at the mean of the target, i.e., \eqn{f_0 = \bar{y}}, and each model is trained on the residuals of the current ensemble. The gradient boosting weights are dependent on both the learning rate, \eqn{\varepsilon}, the number of models included in the ensemble, \eqn{B}, and the choice of \code{schedule}:
 \describe{
     \item{\code{NULL}}{\deqn{w_b = \varepsilon}}
     \item{\code{"linear"}}{\deqn{w_b = \frac{\varepsilon}{b}}}

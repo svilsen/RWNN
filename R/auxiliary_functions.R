@@ -289,6 +289,11 @@ predict.ERWNN <- function(object, ...) {
             y_new <- y_new + object$weights[b] * y_new_b
         }
         
+        # Boosting ensembles are initialised at the mean of the target
+        if (!is.null(object$intercept)) {
+            y_new <- sweep(y_new, 2, object$intercept, "+")
+        }
+        
         if (o_type %in% c("c", "class", "classification")) {
             if (!is.null(dots[["class"]])) {
                 if (dots[["class"]] %in% c("c", "class", "classify")) {
