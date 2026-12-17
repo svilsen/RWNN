@@ -43,7 +43,7 @@ estimate_weights_stack <- function(C, b, B) {
 #' @param lambda The penalisation constant(s) passed to either \link{rwnn} or \link{ae_rwnn} (see \code{method} argument).
 #' @param B The number of models in the stack.
 #' @param optimise TRUE/FALSE: Should the stacking weights be optimised (or should the stack just predict the average)? 
-#' @param folds The number of folds used when optimising the stacking weights (see \code{optimise} argument). If \code{NULL} (or smaller than 1), the weights are optimised using closed-form leave-one-out cross-validation, which requires \code{lnorm = "l2"} (the default) in the \code{control} list. 
+#' @param folds The number of folds used when optimising the stacking weights (see \code{optimise} argument). If \code{NULL} (or smaller than 1), the weights are optimised using closed-form leave-one-out cross-validation, which requires \code{lnorm = "l2"} (the default) in the \code{control} object. 
 #' @param method The penalisation type passed to \link{ae_rwnn}. Set to \code{NULL} (default), \code{"l1"}, or \code{"l2"}. If \code{NULL}, \link{rwnn} is used as the base learner.
 #' @param type A string indicating whether this is a regression or classification problem. 
 #' @param control A list of additional arguments passed to the \link{control_rwnn} function.
