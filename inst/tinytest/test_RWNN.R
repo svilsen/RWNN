@@ -49,35 +49,36 @@ m_boostrwnn <- boost_rwnn(y ~ ., data, n_hidden = n_hidden, lambda = lambda, B =
 ######################################
 # RWNN
 expect_silent(m_rwnn)
-expect_equal(round(mse(m_rwnn, data, y), 4), 0.0421, tolerance = 1e-7)
+expect_equal(round(mse(m_rwnn, data, y), 4), 0.0204, tolerance = 1e-7)
 
 # 
 expect_silent(m_aerwnn)
-expect_equal(round(mse(m_aerwnn, data, y), 4), 0.0421, tolerance = 1e-7)
+expect_equal(round(mse(m_aerwnn, data, y), 4), 0.025, tolerance = 1e-7)
 
 #
 expect_equal(round(m_edrwnn$weights[1], 4), 1, tolerance = 1e-7)
-expect_equal(round(mse(m_edrwnn, data, y), 4), 0.0421, tolerance = 1e-7)
+expect_equal(round(mse(m_edrwnn, data, y), 4), 0.0204, tolerance = 1e-7)
 
 #
-expect_equal(round(m_stackrwnn$weights[1], 4), 0.0212, tolerance = 1e-7)
-expect_equal(round(mse(m_stackrwnn, data, y), 4), 0.0434, tolerance = 1e-7)
+expect_equal(round(m_stackrwnn$weights[1], 4), 0, tolerance = 1e-7)
+expect_equal(sum(m_stackrwnn$weights), 1, tolerance = 1e-7)
+expect_equal(round(mse(m_stackrwnn, data, y), 4), 0.0239, tolerance = 1e-7)
 
 #
 expect_equal(round(m_bagrwnn$weights[1], 4), 0.1, tolerance = 1e-7)
-expect_equal(round(mse(m_bagrwnn, data, y), 4), 0.1262, tolerance = 1e-7)
+expect_equal(round(mse(m_bagrwnn, data, y), 4), 0.0745, tolerance = 1e-7)
 
 #
 expect_equal(round(m_boostrwnn$weights[1], 4), 0.01, tolerance = 1e-7)
-expect_equal(round(mse(m_boostrwnn, data, y), 4), 0.4651, tolerance = 1e-7)
+expect_equal(round(mse(m_boostrwnn, data, y), 4), 0.1732, tolerance = 1e-7)
 
 #############################################################
 #       Warnings/errors when not specifying parameters      #
 #############################################################
 ## RWNN
 #
-expect_error(rwnn(y ~ ., data = data, NULL, lambda), "When the number of hidden layers is 0, or left 'NULL', the RWNN reduces to a linear model, see \\?lm.")
-expect_error(rwnn(y ~ ., data = data, c(), lambda), "When the number of hidden layers is 0, or left 'NULL', the RWNN reduces to a linear model, see \\?lm.")
+expect_error(rwnn(y ~ ., data = data, NULL, lambda), "When the number of hidden layers is 0, or left 'NULL', the RWNN reduces to a linear or penalised linear model, see \\?stats::lm or \\?glmnet::glmnet, respectively.")
+expect_error(rwnn(y ~ ., data = data, c(), lambda), "When the number of hidden layers is 0, or left 'NULL', the RWNN reduces to a linear or penalised linear model, see \\?stats::lm or \\?glmnet::glmnet, respectively.")
 
 expect_error(rwnn(y ~ ., data = data, c("10", 10), lambda), "Not all elements of the 'n_hidden' vector were numeric.")
 
@@ -118,7 +119,7 @@ expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, include_estimate 
 
 #
 expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sigmoid", "linear"))), "The 'activation' vector specified in the control-object should have length 1, or be the same length as the vector 'n_hidden'.")
-expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sii"))), "Invalid activation function detected in 'activation' vector. The implemented activation functions are: 'sigmoid', 'tanh', 'relu', 'silu', 'softplus', 'softsign', 'sqnl', 'gaussian', 'sqrbf', 'bentidentity', and 'identity'.")
+expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sii"))), "Invalid activation function detected in 'activation' vector. The implemented activation functions are: 'sigmoid', 'tanh', 'sin', 'relu', 'silu', 'softplus', 'softsign', 'sqnl', 'gaussian', 'sqrbf', 'bentidentity', and 'identity'.")
 
 #
 expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, rng = "a")), "object 'a' of mode 'function' was not found")
@@ -153,7 +154,10 @@ expect_warning(boost_rwnn(y ~ ., data = data, n_hidden, lambda, B = 10, epsilon 
 ## Stacking
 expect_error(stack_rwnn(y ~ ., data = data, n_hidden, lambda, B = 100, optimise = "", folds = NULL), "'optimise' has to be 'TRUE'/'FALSE'.")
 
-expect_warning(stack_rwnn(y ~ ., data = data, n_hidden, lambda, B = 100, optimise = TRUE, folds = NULL), "Note: 'folds' was not supplied and is therefore set to 10.")
+# 'folds = NULL' uses the leverage-based leave-one-out cross-validation
+m_stackloo <- stack_rwnn(y ~ ., data = data, n_hidden, lambda, B = 10, optimise = TRUE, folds = NULL)
+expect_equal(sum(m_stackloo$weights), 1, tolerance = 1e-7)
+expect_true(all(m_stackloo$weights >= -1e-8))
 
 expect_warning(stack_rwnn(y ~ ., data = data, n_hidden, lambda, B = NULL, optimise = FALSE, folds = 10), "Note: 'B' was not supplied and is therefore set to 100.")
 
@@ -168,9 +172,9 @@ expect_error(predict(m_rwnn, newdata = data[, -2]), "object 'X1' not found")
 
 ## ERWNN
 #
-expect_equal(round(predict(m_bagrwnn, newdata = data[1, , drop = FALSE], type = "a")[[1]], 4)[1, 1], 0.4361, tolerance = 1e-7)
-expect_equal(round(predict(m_bagrwnn, newdata = as.data.frame(data[1, , drop = FALSE]), type = "m"), 4)[1, ], 0.5016, tolerance = 1e-7)
-expect_equal(round(predict(m_bagrwnn, newdata = as.data.frame(data[1, , drop = FALSE]), type = "std"), 4)[1, ], 0.0234, tolerance = 1e-7)
+expect_equal(round(predict(m_bagrwnn, newdata = data[1, , drop = FALSE], type = "a")[[1]], 4)[1, 1], 0.4697, tolerance = 1e-7)
+expect_equal(round(predict(m_bagrwnn, newdata = as.data.frame(data[1, , drop = FALSE]), type = "m"), 4)[1, ], 0.377, tolerance = 1e-7)
+expect_equal(round(predict(m_bagrwnn, newdata = as.data.frame(data[1, , drop = FALSE]), type = "std"), 4)[1, ], 0.2769, tolerance = 1e-7)
 
 expect_error(predict(m_bagrwnn, type = "hhh"), "The value of 'type' was not valid, see '\\?predict.ERWNN' for valid options of 'type'.")
 
@@ -188,7 +192,8 @@ expect_error(classify(matrix(c(1, 2, 3, 4), ncol = 1), C = matrix(0, ncol = 2, n
 ##############################################################
 
 ## 
-expect_warning(reduce_network(m_rwnn, "mag", retrain = ""), "'retrain' is set to 'TRUE' as it was either 'NULL', or not 'logical'.")
+# A non-logical 'retrain' silently falls back to the method's default
+expect_silent(reduce_network(m_rwnn, "mag", p = 0.1, retrain = ""))
 
 expect_error(reduce_network(rwnn(y ~ ., data = data, n_hidden, lambda, control = list(include_data = FALSE)), "mag", retrain = TRUE), "Data has to be present in the model object, or supplied through '...' argument as 'X = ' and 'y = '.")
 
@@ -207,7 +212,8 @@ expect_warning(reduce_network(m_rwnn, "apoz", retrain = TRUE), "APOZ was designe
 
 expect_error(reduce_network(rwnn(y ~ ., data = data, n_hidden, lambda, control = list(activation = "relu")), "apoz", retrain = TRUE, type = ""), "'type' should be either 'global' or 'uniform'.")
 
-expect_warning(reduce_network(rwnn(y ~ ., data = data, n_hidden, lambda, control = list(activation = "relu")), "apoz", retrain = TRUE, tolerance = NULL), "'tolerance' is set to '1e-8' as it was either 'NULL', or not 'numeric'.")
+# 'tolerance = NULL' silently falls back to the default, 1e-8
+expect_silent(reduce_network(rwnn(y ~ ., data = data, n_hidden, lambda, control = list(activation = "relu")), "apoz", p = 0.5, retrain = TRUE, tolerance = NULL))
 
 expect_warning(reduce_network(rwnn(y ~ ., data = data, n_hidden, lambda, control = list(activation = "relu")), "apoz", retrain = TRUE, tolerance = -2), "'tolerance' is set to '1e-8', because it was found to be smaller than '0'.")
 
@@ -232,3 +238,40 @@ expect_error(reduce_network(m_rwnn, "relief", retrain = TRUE, type = ""), "'type
 expect_error(reduce_network(m_bagrwnn, method = "stack", tolerance = 1e-8), "Setting 'method' to 'stacking' is only meant for stacking ensemble models.")
 expect_error(reduce_network(m_stackrwnn, method = "stack", tolerance = 3), "Because of the chosen tolerance all models were removed; the tolerance should be lowered to a more appropriate level.")
 
+##############################################################
+#       Regression tests for previously fixed errors         #
+##############################################################
+
+## Functional link: fitting and predicting use the same column order
+set.seed(1)
+m_link <- rwnn(y ~ ., data, n_hidden = n_hidden, lambda = lambda, control = list(combine_input = TRUE))
+expect_true(mse(m_link, data, y) < 2 * mse(m_rwnn, data, y))
+expect_equal(as.vector(predict(m_link)), as.vector(predict(m_link, newdata = data)), tolerance = 1e-8)
+
+set.seed(1)
+m_edlink <- ed_rwnn(y ~ ., data, n_hidden = c(n_hidden, n_hidden), lambda = lambda, control = list(combine_input = TRUE))
+expect_true(mse(m_edlink, data, y) < 2 * mse(m_rwnn, data, y))
+
+## Quasi-random and orthogonal sampling: neurons are not (nearly) collinear, and weights are spread around the centre of [min, max]
+for (rng in c("halton", "sobol", "torus", "orthogonal")) {
+    m_rng <- rwnn(y ~ ., data, n_hidden = n_hidden, lambda = lambda, control = list(rng = rng, rng_pars = list(min = -1, max = 1)))
+    W_rng <- m_rng$weights$W[[1]]
+    expect_equal(qr(W_rng)$rank, nrow(W_rng))
+    expect_true(sd(as.vector(W_rng)) > 0.2)
+    expect_true(abs(mean(W_rng)) < 0.25)
+}
+
+## 'type = "std"' is the (weighted) standard deviation of the ensemble members
+p_all <- do.call("cbind", predict(m_bagrwnn, newdata = data[1:5, ], type = "all"))
+expect_equal(as.vector(predict(m_bagrwnn, newdata = data[1:5, ], type = "std")), apply(p_all, 1, sd), tolerance = 1e-8)
+
+## User-defined pruning methods
+zero_first <- function(object, ...) {
+    object$weights$W[[1]][, 1] <- 0
+    object
+}
+m_user <- reduce_network(m_rwnn, method = zero_first, retrain = TRUE)
+expect_true(all(m_user$weights$W[[1]][, 1] == 0))
+
+## Boosting is initialised at the mean of the target
+expect_equal(as.vector(m_boostrwnn$intercept), mean(y), tolerance = 1e-8)
