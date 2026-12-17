@@ -71,7 +71,7 @@ stack_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, opti
         stop("'optimise' has to be 'TRUE'/'FALSE'.")
     }
     
-    if (is.null(B) | (!is.numeric(B))) {
+    if (is.null(B) || (!is.numeric(B))) {
         B <- 100
         warning("Note: 'B' was not supplied and is therefore set to 100.")
     }

@@ -50,7 +50,7 @@ control_rwnn <- function(n_hidden = NULL, n_features = NULL, lnorm = NULL,
                          include_data = TRUE, include_estimate = TRUE,
                          rng = runif, rng_pars = list(min = -1, max = 1)) {
     #
-    if (is.null(lnorm) | !is.character(lnorm)) {
+    if (is.null(lnorm) || !is.character(lnorm)) {
         lnorm <- "l2"
     }
     
@@ -97,7 +97,7 @@ control_rwnn <- function(n_hidden = NULL, n_features = NULL, lnorm = NULL,
     }
     
     #
-    if (is.null(activation) | !is.character(activation)) {
+    if (is.null(activation) || !is.character(activation)) {
         activation <- "silu"
     }
     
@@ -196,7 +196,7 @@ rwnn_matrix <- function(X, y, n_hidden = c(), lambda = 0, type = NULL, control =
     dc <- data_checks(y, X)
     
     # Regularisation
-    if (is.null(lambda) | !is.numeric(lambda)) {
+    if (is.null(lambda) || !is.numeric(lambda)) {
         lambda <- 0
         warning("Note: 'lambda' was not supplied, or not numeric, and is therefore set to 0.")
     } else if (length(lambda) > 1) {

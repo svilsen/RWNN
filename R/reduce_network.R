@@ -126,7 +126,7 @@ reduce_network_hidden <- function(object, tolerance) {
 #### Reducing the number of weights
 ##
 reduce_network_global <- function(object, p) {
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     }
@@ -152,7 +152,7 @@ reduce_network_global <- function(object, p) {
 ##
 reduce_network_uniform <- function(object, p) {
     #
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     }
@@ -181,7 +181,7 @@ reduce_network_uniform <- function(object, p) {
 ##
 reduce_network_lamp <- function(object, p) {
     #
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     }
@@ -240,7 +240,7 @@ reduce_network_apoz <- function(object, p, tolerance, X, type) {
     }
     
     #
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     }
@@ -254,7 +254,7 @@ reduce_network_apoz <- function(object, p, tolerance, X, type) {
     }
     
     #
-    if (is.null(tolerance) | !is.numeric(tolerance)) {
+    if (is.null(tolerance) || !is.numeric(tolerance)) {
         warning("'tolerance' is set to '1e-8' as it was either 'NULL', or not 'numeric'.")
         tolerance <- 1e-8
     }
@@ -301,7 +301,7 @@ reduce_network_apoz <- function(object, p, tolerance, X, type) {
             object$weights$W[[w + 1]] <- object$weights$W[[w + 1]][-remove_rows_w, , drop = FALSE]
         }
         
-        if (object$combined$W | (w == W)) {
+        if (object$combined$W || (w == W)) {
             index_offset <- object$bias$beta + p * object$combined$X
             if (w > 1) {
                 previous_w <- sapply(object$weights$W[seq_len(w - 1)], function(x) dim(x)[2])
@@ -332,7 +332,7 @@ reduce_network_l2  <- function(object, p, X, type) {
     }
     
     #
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     }
@@ -382,7 +382,7 @@ reduce_network_l2  <- function(object, p, X, type) {
             object$weights$W[[w + 1]] <- object$weights$W[[w + 1]][-remove_rows_w, , drop = FALSE]
         }
         
-        if (object$combined$W | (w == W)) {
+        if (object$combined$W || (w == W)) {
             index_offset <- object$bias$beta + p * object$combined$X
             if (w > 1) {
                 previous_w <- sapply(object$weights$W[seq_len(w - 1)], function(x) dim(x)[2])
@@ -406,7 +406,7 @@ reduce_network_correlation <- function(object, type, rho, X) {
         type <- tolower(type)
     }
     
-    if (is.null(rho) | !is.numeric(rho)) {
+    if (is.null(rho) || !is.numeric(rho)) {
         warning("'rho' is set to '0.99' as it was either 'NULL', or not 'numeric'.")
         rho <- 0.99
     } else if (rho < 0) {
@@ -448,7 +448,7 @@ reduce_network_correlation <- function(object, type, rho, X) {
                 object$weights$W[[w + 1]] <- object$weights$W[[w + 1]][-remove_rows_w, , drop = FALSE]
             }
             
-            if (object$combined$W | (w == W)) {
+            if (object$combined$W || (w == W)) {
                 index_offset <- object$bias$beta + p * object$combined$X
                 if (w > 1) {
                     previous_w <- sapply(object$weights$W[seq_len(w - 1)], function(x) dim(x)[2])
@@ -473,7 +473,7 @@ reduce_network_correlation_ft <- function(object, type, rho, alpha, X) {
         type <- tolower(type)
     }
     
-    if (is.null(rho) | !is.numeric(rho)) {
+    if (is.null(rho) || !is.numeric(rho)) {
         warning("'rho' is set to '0.99' as it was either 'NULL', or not 'numeric'.")
         rho <- 0.99
     } else if (rho < 0) {
@@ -484,7 +484,7 @@ reduce_network_correlation_ft <- function(object, type, rho, alpha, X) {
         rho <- 1.0
     }
     
-    if (is.null(alpha) | !is.numeric(alpha)) {
+    if (is.null(alpha) || !is.numeric(alpha)) {
         warning("'alpha' is set to '0.05' as it was either 'NULL', or not 'numeric'.")
         alpha <- 0.05
     } else if (alpha < 0) {
@@ -544,7 +544,7 @@ reduce_network_correlation_ft <- function(object, type, rho, alpha, X) {
                 object$weights$W[[w + 1]] <- object$weights$W[[w + 1]][-remove_rows_w, , drop = FALSE]
             }
             
-            if (object$combined$W | (w == W)) {
+            if (object$combined$W || (w == W)) {
                 index_offset <- object$bias$beta + p * object$combined$X
                 if (w > 1) {
                     previous_w <- sapply(object$weights$W[seq_len(w - 1)], function(x) dim(x)[2])
@@ -575,7 +575,7 @@ reduce_network_relief <- function(object, p, X, type) {
     }
     
     #
-    if (is.null(p) | !is.numeric(p)) {
+    if (is.null(p) || !is.numeric(p)) {
         warning("'p' is set to '0.1' as it was either 'NULL', or not 'numeric'.")
         p <- 0.1
     } else if (p < 0) {
@@ -671,7 +671,7 @@ reduce_network_relief <- function(object, p, X, type) {
                 object$weights$W[[w + 1]] <- object$weights$W[[w + 1]][-remove_rows_w, , drop = FALSE]
             }
             
-            if (object$combined$W | (w == (length(C) - 1))) {
+            if (object$combined$W || (w == (length(C) - 1))) {
                 index_offset <- object$bias$beta + k * object$combined$X
                 if (w > 1) {
                     previous_w <- sapply(object$weights$W[seq_len(w - 1)], function(x) dim(x)[2])
@@ -692,7 +692,7 @@ reduce_network_relief <- function(object, p, X, type) {
 ##
 reduce_network_stack <- function(object, tolerance) {
     #
-    if (is.null(tolerance) | !is.numeric(tolerance)) {
+    if (is.null(tolerance) || !is.numeric(tolerance)) {
         warning("'tolerance' is set to '1e-8' as it was either 'NULL', or not 'numeric'.")
         tolerance <- 1e-8
     }
@@ -806,7 +806,7 @@ reduce_network.RWNN <- function(object, method, retrain = NULL, ...) {
     dots <- list(...)
     
     ##
-    if (is.null(retrain) | !is.logical(retrain)) {
+    if (is.null(retrain) || !is.logical(retrain)) {
         if (!is.function(method) && method %in% c("output")) {
             retrain <- TRUE
         }
@@ -820,7 +820,7 @@ reduce_network.RWNN <- function(object, method, retrain = NULL, ...) {
     }
     
     ##
-    if ((!is.null(dots[["X"]])) & (!is.null(dots[["y"]]))) {
+    if ((!is.null(dots[["X"]])) && (!is.null(dots[["y"]]))) {
         X <- dots[["X"]]
         y <- dots[["y"]]
     } else if (!is.null(object$data$X)) {
@@ -968,7 +968,7 @@ reduce_network.ERWNN <- function(object, method, retrain = NULL, ...) {
         object <- reduce_network_stack(object = object, tolerance = dots[["tolerance"]])
     }
     else {
-        if ((!is.null(dots[["X"]])) & (!is.null(dots[["y"]]))) {
+        if ((!is.null(dots[["X"]])) && (!is.null(dots[["y"]]))) {
             X <- dots[["X"]]
             y <- dots[["y"]]
         } else if (!is.null(object$data$X)) {

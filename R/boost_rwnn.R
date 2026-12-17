@@ -44,12 +44,12 @@ boost_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, epsi
     
     dc <- data_checks(y, X)
     
-    if (is.null(B) | !is.numeric(B)) {
+    if (is.null(B) || !is.numeric(B)) {
         B <- 100
         warning("Note: 'B' was not supplied and is therefore set to 100.")
     }
     
-    if (is.null(epsilon) | !is.numeric(epsilon)) {
+    if (is.null(epsilon) || !is.numeric(epsilon)) {
         epsilon <- 0.1
         warning("Note: 'epsilon' was not supplied and is therefore set to 0.1.")
     }
