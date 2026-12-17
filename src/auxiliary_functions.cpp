@@ -49,9 +49,9 @@ double max_window(const arma::mat & x, const int & w, const int & i) {
     const int u = std::max(i - 1, 0);
     
     double max = x[l];
-    for (int i = l; i < u; i++) {
-        if (x[i] > max) {
-            max = x[i];
+    for (int j = l; j <= u; j++) {
+        if (x[j] > max) {
+            max = x[j];
         }
     }
     
@@ -63,7 +63,6 @@ double max_window(const arma::mat & x, const int & w, const int & i) {
 //[[Rcpp::export]]
 arma::colvec loocv(const arma::mat & O, const arma::colvec & y, const arma::colvec & b, const double & lambda) {
     //
-    const int & N = O.n_rows;
     const int & p = O.n_cols;
     
     //
@@ -71,30 +70,21 @@ arma::colvec loocv(const arma::mat & O, const arma::colvec & y, const arma::colv
     const arma::mat & OTO = OT * O;
     
     //
-    arma::mat Oi;
+    arma::mat OiOT;
     if (lambda < 1e-8) {
-        Oi = arma::inv(OTO); 
+        OiOT = arma::solve(OTO, OT, arma::solve_opts::likely_sympd); 
     }
     else {
         const arma::mat & Ip = lambda * arma::eye(p, p);
-        Oi = arma::inv(OTO + Ip);
+        OiOT = arma::solve(OTO + Ip, OT, arma::solve_opts::likely_sympd);
     }
     
     //
-    arma::colvec yhat = arma::zeros(N);
-    for (int n = 0; n < N; n++) {
-        const arma::colvec & OT_n = OT.col(n);
-        const double & r_n = y[n] - arma::dot(OT_n, b);
-        
-        const double & h_n = arma::dot(OT_n, Oi * OT_n);
-        const double & e_n = r_n / (1.0 - h_n);
-        
-        const arma::colvec b_n = b - e_n * Oi * OT_n;
-        const double yhat_n = arma::dot(OT_n, b_n);
-        
-        yhat[n] = yhat_n;
-    }
+    const arma::colvec & h = arma::trans(arma::sum(OT % OiOT, 0));
+    const arma::colvec & r = y - O * b;
+    const arma::colvec & e = r / (1.0 - h);
     
+    const arma::colvec yhat = y - e;
     return yhat;
 }
 
@@ -103,15 +93,11 @@ arma::colvec loocv(const arma::mat & O, const arma::colvec & y, const arma::colv
 //[[Rcpp::export]]
 arma::mat importance_score(const arma::mat &X, const arma::mat &W) {
     const int & N = W.n_rows;
-    const int & M = W.n_cols;
     
-    arma::mat Z = W;
-    for (int n = 0; n < N; n++) {
-        arma::colvec X_n = X.col(n);
-        for (int m = 0; m < M; m++) {
-            double W_nm = W(n, m);
-            Z(n, m) = arma::accu(arma::abs(W_nm * X_n));
-        }
+    arma::mat Z = arma::abs(W);
+    if (N > 0) {
+        const arma::rowvec & X_abs = arma::sum(arma::abs(X.head_cols(N)), 0);
+        Z.each_col() %= arma::trans(X_abs);
     }
     
     return Z;

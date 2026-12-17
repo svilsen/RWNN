@@ -66,12 +66,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // rwnn_forward
-std::vector<arma::mat> rwnn_forward(arma::mat X, const std::vector<arma::mat>& W, const std::vector<std::string>& activation, const std::vector<bool>& bias);
+std::vector<arma::mat> rwnn_forward(const arma::mat& X, const std::vector<arma::mat>& W, const std::vector<std::string>& activation, const std::vector<bool>& bias);
 RcppExport SEXP _RWNN_rwnn_forward(SEXP XSEXP, SEXP WSEXP, SEXP activationSEXP, SEXP biasSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< arma::mat >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type X(XSEXP);
     Rcpp::traits::input_parameter< const std::vector<arma::mat>& >::type W(WSEXP);
     Rcpp::traits::input_parameter< const std::vector<std::string>& >::type activation(activationSEXP);
     Rcpp::traits::input_parameter< const std::vector<bool>& >::type bias(biasSEXP);

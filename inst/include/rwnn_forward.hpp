@@ -6,7 +6,7 @@
 //[[Rcpp::depends(RcppArmadillo)]]
 
 std::vector<arma::mat> rwnn_forward(
-        arma::mat X, 
+        const arma::mat & X, 
         const std::vector<arma::mat> & W, 
         const std::vector<std::string> & activation,
         const std::vector<bool> & bias

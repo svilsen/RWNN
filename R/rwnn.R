@@ -101,7 +101,8 @@ control_rwnn <- function(n_hidden = NULL, n_features = NULL, lnorm = NULL,
         activation <- "silu"
     }
     
-    if (all(!(activation %in% c("sigmoid", "tanh", "sin", "relu", "silu", "softplus", "softsign", "sqnl", "gaussian", "sqrbf", "bentidentity", "identity")))) {
+    activation <- tolower(activation)
+    if (any(!(activation %in% c("sigmoid", "tanh", "sin", "relu", "silu", "softplus", "softsign", "sqnl", "gaussian", "sqrbf", "bentidentity", "identity")))) {
         stop("Invalid activation function detected in 'activation' vector. The implemented activation functions are: 'sigmoid', 'tanh', 'sin', 'relu', 'silu', 'softplus', 'softsign', 'sqnl', 'gaussian', 'sqrbf', 'bentidentity', and 'identity'.")
     }
     

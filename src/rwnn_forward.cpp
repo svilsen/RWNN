@@ -5,9 +5,9 @@
 #include "auxiliary_functions.hpp"
 #include "activation_functions.hpp"
 
-typedef arma::mat (*FnPtr)(const arma::mat &);
+typedef arma::mat (*FnPtr)(arma::mat);
 
-std::map<std::string, FnPtr> activation_map = {
+const std::map<std::string, FnPtr> activation_map = {
     {"sigmoid", sigmoid},
     {"tanh", tanh},
     {"sin", sin},
@@ -23,34 +23,32 @@ std::map<std::string, FnPtr> activation_map = {
 };
 
 //[[Rcpp::export]]
-std::vector<arma::mat> rwnn_forward(arma::mat X, 
-                                    const std::vector<arma::mat> & W, 
+std::vector<arma::mat> rwnn_forward(const arma::mat & X,
+                                    const std::vector<arma::mat> & W,
                                     const std::vector<std::string> & activation,
                                     const std::vector<bool> & bias) {
-    const unsigned int & N = X.n_rows;
     const unsigned int & M = W.size();
-    
-    arma::colvec b(N, arma::fill::ones);
-    if (bias[0]) {
-        X = arma::join_horiz(b, X);
-    }
-    
-    std::vector<arma::mat> H(M); 
-    H[0] = activation_map[activation[0]](X * W[0]);
-    for (unsigned int m = 1; m < M; m++) {
-        arma::mat H_m = H[m - 1];
-        
-        if (bias[m]) {
-            H_m = arma::join_horiz(b, H_m);
+
+    std::vector<arma::mat> H(M);
+    for (unsigned int m = 0; m < M; m++) {
+        const auto & f_m = activation_map.find(activation[m]);
+        if (f_m == activation_map.end()) {
+            Rcpp::stop("Unknown activation function: '" + activation[m] + "'.");
         }
-        
-        H_m = H_m * W[m];
-        H_m = activation_map[activation[m]](H_m);
-        
-        H[m] = H_m;
-    } 
-    
+
+        const arma::mat & H_m = (m == 0) ? X : H[m - 1];
+
+        arma::mat Z_m;
+        if (bias[m]) {
+            Z_m = H_m * W[m].tail_rows(W[m].n_rows - 1);
+            Z_m.each_row() += W[m].row(0);
+        }
+        else {
+            Z_m = H_m * W[m];
+        }
+
+        H[m] = f_m->second(std::move(Z_m));
+    }
+
     return H;
 }
-
-

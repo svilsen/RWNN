@@ -118,7 +118,7 @@ expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, include_data = ""
 expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, include_estimate = "")), "'include_estimate' has to be 'TRUE'/'FALSE'.")
 
 #
-expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sigmoid", "linear"))), "The 'activation' vector specified in the control-object should have length 1, or be the same length as the vector 'n_hidden'.")
+expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sigmoid", "tanh"))), "The 'activation' vector specified in the control-object should have length 1, or be the same length as the vector 'n_hidden'.")
 expect_error(do.call("control_rwnn", list(n_hidden = n_hidden, activation = c("sii"))), "Invalid activation function detected in 'activation' vector. The implemented activation functions are: 'sigmoid', 'tanh', 'sin', 'relu', 'silu', 'softplus', 'softsign', 'sqnl', 'gaussian', 'sqrbf', 'bentidentity', and 'identity'.")
 
 #
@@ -275,3 +275,55 @@ expect_true(all(m_user$weights$W[[1]][, 1] == 0))
 
 ## Boosting is initialised at the mean of the target
 expect_equal(as.vector(m_boostrwnn$intercept), mean(y), tolerance = 1e-8)
+
+## Activation functions: 'sqrbf' follows its definition and 'softplus' does not overflow
+x_act <- c(-800, seq(-3, 3, length.out = 25), 800)
+data_act <- data.frame(y = x_act, x = x_act)
+
+set.seed(1)
+m_act <- rwnn(y ~ x, data_act, n_hidden = 1, lambda = lambda, control = list(bias_hidden = FALSE))
+m_act$weights$W[[1]] <- matrix(1)
+m_act$weights$beta <- matrix(c(0, 1))
+
+m_act$activation <- "sqrbf"
+p_sqrbf <- ifelse(abs(x_act) <= 1, 1 - x_act^2 / 2, ifelse(abs(x_act) < 2, (2 - abs(x_act))^2 / 2, 0))
+expect_equal(as.vector(predict(m_act, newdata = data_act)), p_sqrbf, tolerance = 1e-12)
+
+m_act$activation <- "softplus"
+p_softplus <- ifelse(x_act > 0, x_act, 0) + log1p(exp(-abs(x_act)))
+expect_equal(as.vector(predict(m_act, newdata = data_act)), p_softplus, tolerance = 1e-12)
+
+## Invalid activation functions are caught, also when mixed with valid ones
+expect_error(control_rwnn(n_hidden = c(2, 2), activation = c("silu", "sii")), "Invalid activation function")
+
+m_act$activation <- "sii"
+expect_error(predict(m_act, newdata = data_act), "Unknown activation function")
+
+## Closed-form LOOCV gives the same stacking weights as N-fold cross-validation
+data_cv <- data[1:50, ]
+
+set.seed(1)
+index_cv <- sample(nrow(data_cv), nrow(data_cv))
+m_stackloocv <- stack_rwnn(y ~ ., data_cv, n_hidden = 5, lambda = lambda, B = 3, optimise = TRUE, folds = NULL)
+
+set.seed(1)
+m_stackfolds <- stack_rwnn(y ~ ., data_cv, n_hidden = 5, lambda = lambda, B = 3, optimise = TRUE, folds = nrow(data_cv))
+
+expect_equal(m_stackloocv$weights, m_stackfolds$weights, tolerance = 1e-6)
+
+## Lasso coordinate descent reaches a stationary point
+set.seed(1)
+m_lasso <- rwnn(y ~ ., data_cv, n_hidden = 5, lambda = 10, control = list(lnorm = "l1", activation = "identity", bias_hidden = FALSE))
+
+O_lasso <- cbind(1, as.matrix(data_cv[, -1]) %*% m_lasso$weights$W[[1]])
+beta_lasso <- as.vector(m_lasso$weights$beta)
+g_lasso <- as.vector(-2 * t(O_lasso) %*% (data_cv$y - O_lasso %*% beta_lasso) + 2 * beta_lasso)
+
+expect_true(any(beta_lasso == 0) && any(beta_lasso != 0))
+expect_true(all(abs(g_lasso[beta_lasso != 0] + 10 * sign(beta_lasso[beta_lasso != 0])) < 1e-4))
+expect_true(all(abs(g_lasso[beta_lasso == 0]) <= 10 + 1e-4))
+
+## Residual variance is not estimated when there are no residual degrees of freedom
+set.seed(1)
+m_wide <- rwnn(y ~ ., data[1:10, ], n_hidden = n_hidden, lambda = lambda)
+expect_true(all(is.nan(m_wide$sigma)))
