@@ -85,10 +85,10 @@ ae_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, method = "l1", t
                 random_weights <- (rng_pars$max - rng_pars$min) / sqrt(12) * random_weights / sqrt(mean(random_weights^2)) + (rng_pars$max + rng_pars$min) / 2
             }
             else if (rng_function %in% c("h", "halt", "halton")) {
-                random_weights <- (rng_pars$max - rng_pars$min) * t(halton(n_hidden[w], nr_rows, init = w == 1)) + rng_pars$min
+                random_weights <- (rng_pars$max - rng_pars$min) * t(halton(n_hidden[w], nr_rows, init = w == 1, start = 0)) + rng_pars$min
             }
             else if (rng_function %in% c("s", "sobo", "sobol")) {
-                random_weights <- (rng_pars$max - rng_pars$min) * t(sobol(n_hidden[w], nr_rows, init = w == 1)) + rng_pars$min
+                random_weights <- (rng_pars$max - rng_pars$min) * t(sobol(n_hidden[w], nr_rows, init = w == 1, start = 0)) + rng_pars$min
             }
             else if (rng_function %in% c("tor", "torus")) {
                 random_weights <- (rng_pars$max - rng_pars$min) * t(torus(n_hidden[w], nr_rows, init = w == 1, start = 0)) + rng_pars$min
