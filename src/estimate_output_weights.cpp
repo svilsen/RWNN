@@ -10,11 +10,12 @@ arma::colvec coordinate_descent(const arma::mat & O, const arma::colvec & y,
 
     int i = 0;
     bool converged = false;
-    double e_new;
+    double e_new, beta_max;
     arma::colvec beta = beta0;
     arma::colvec residual = y - O * beta;
     while (!converged) {
         e_new = 0.0;
+        beta_max = 0.0;
         for (int j = 0; j < p; j++) {
             double beta_j = beta[j];
             double rho_j = arma::dot(O.col(j), residual) + o[j] * beta_j;
@@ -35,10 +36,18 @@ arma::colvec coordinate_descent(const arma::mat & O, const arma::colvec & y,
             if (std::abs(beta[j] - beta_j) > e_new) {
                 e_new = std::abs(beta[j] - beta_j);
             }
+
+            if (std::abs(beta[j]) > beta_max) {
+                beta_max = std::abs(beta[j]);
+            }
         }
 
-        converged = (e_new < 1e-8) || (i > 1000);
+        converged = (e_new < 1e-8 * std::max(1.0, beta_max)) || (i > 1000);
         i++;
+    }
+
+    if (e_new >= 1e-8 * std::max(1.0, beta_max)) {
+        Rcpp::warning("The coordinate descent used to estimate the output weights did not converge; consider increasing 'lambda'.");
     }
 
     return beta;
@@ -56,7 +65,12 @@ Rcpp::List estimate_output_weights(const arma::mat & O, const arma::mat & y, con
             arma::mat Q, R;
             arma::qr_econ(Q, R, O);
 
-            beta = arma::solve(arma::trimatu(R), arma::trans(Q) * y);
+            if (arma::rcond(R) > std::max(N, p) * arma::datum::eps) {
+                beta = arma::solve(arma::trimatu(R), arma::trans(Q) * y);
+            }
+            else {
+                beta = arma::pinv(O) * y;
+            }
         }
         else {
             beta = arma::pinv(O) * y;
@@ -88,7 +102,8 @@ Rcpp::List estimate_output_weights(const arma::mat & O, const arma::mat & y, con
     }
 
     const arma::mat residual = y - O * beta;
-    arma::mat sigma_squared(d, d, arma::fill::value(arma::datum::nan));
+    arma::mat sigma_squared(d, d);
+    sigma_squared.fill(arma::datum::nan);
     if (N > p) {
         sigma_squared = arma::trans(residual) * residual / (N - p);
     }

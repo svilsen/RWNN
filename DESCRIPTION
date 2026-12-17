@@ -13,7 +13,7 @@ Imports:
     Rcpp (>= 1.0.4.6), 
     stats, 
     utils
-LinkingTo: Rcpp, RcppArmadillo
+LinkingTo: Rcpp (>= 1.0.4.6), RcppArmadillo (>= 0.9.500.2.0)
 Encoding: UTF-8
 Suggests: 
     tinytest

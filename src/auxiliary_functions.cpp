@@ -67,20 +67,24 @@ arma::colvec loocv(const arma::mat & O, const arma::colvec & y, const arma::colv
     
     //
     const arma::mat & OT = arma::trans(O);
-    const arma::mat & OTO = OT * O;
     
     //
     arma::mat OiOT;
     if (lambda < 1e-8) {
-        OiOT = arma::solve(OTO, OT, arma::solve_opts::likely_sympd); 
+        OiOT = arma::pinv(O); 
     }
     else {
         const arma::mat & Ip = lambda * arma::eye(p, p);
+        const arma::mat & OTO = OT * O;
         OiOT = arma::solve(OTO + Ip, OT, arma::solve_opts::likely_sympd);
     }
     
     //
     const arma::colvec & h = arma::trans(arma::sum(OT % OiOT, 0));
+    if (h.max() > 1.0 - 1e-8) {
+        Rcpp::stop("The leave-one-out cross-validation is undefined, as the output layer interpolates at least one observation; set 'lambda' larger than 0, or use 'folds'.");
+    }
+    
     const arma::colvec & r = y - O * b;
     const arma::colvec & e = r / (1.0 - h);
     

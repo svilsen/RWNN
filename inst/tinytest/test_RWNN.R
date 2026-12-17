@@ -327,3 +327,12 @@ expect_true(all(abs(g_lasso[beta_lasso == 0]) <= 10 + 1e-4))
 set.seed(1)
 m_wide <- rwnn(y ~ ., data[1:10, ], n_hidden = n_hidden, lambda = lambda)
 expect_true(all(is.nan(m_wide$sigma)))
+
+## Rank-deficient output layer without regularisation gives the least squares fit
+set.seed(1)
+m_rankdef <- rwnn(y ~ ., data_cv, n_hidden = n_hidden, lambda = 0, control = list(activation = "identity", bias_hidden = FALSE))
+expect_equal(as.vector(predict(m_rankdef)), as.vector(fitted(lm(y ~ ., data_cv))), tolerance = 1e-8)
+
+## LOOCV is undefined when the output layer interpolates the data
+set.seed(1)
+expect_error(stack_rwnn(y ~ ., data_cv[1:10, ], n_hidden = n_hidden, lambda = 0, B = 2, optimise = TRUE, folds = NULL), "leave-one-out cross-validation is undefined")
