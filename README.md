@@ -34,7 +34,7 @@ Lastly, in order to improve computational time and memory efficiency, the `RWNN`
 
 # Installation
 
-The `RWNN`-package depends on `R` (>= 4.1), `Rcpp` (>= 1.0.4.6), `RcppArmadillo` (>= 0.9.500.2.0), `quadprog`, and `randtoolbox`. 
+The `RWNN`-package depends on `R` (>= 4.1), `Rcpp` (>= 1.0.4.6), `RcppArmadillo` (>= 0.9.500.2.0), `quadprog` (>= 1.5-8), and `randtoolbox` (>= 1.31.0). 
 
 The released version can be installed from CRAN:  
 ```r

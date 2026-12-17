@@ -8,15 +8,15 @@ Description: Creation, estimation, and prediction of random weight neural networ
 License: MIT + file LICENSE
 Imports: 
     methods,
-    quadprog,
-    randtoolbox,
+    quadprog (>= 1.5-8),
+    randtoolbox (>= 1.31.0),
     Rcpp (>= 1.0.4.6), 
     stats, 
     utils
 LinkingTo: Rcpp (>= 1.0.4.6), RcppArmadillo (>= 0.9.500.2.0)
 Encoding: UTF-8
 Suggests: 
-    tinytest
+    tinytest (>= 1.2.0)
 Depends: 
     R (>= 4.1.0)
 LazyData: true
