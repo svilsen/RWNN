@@ -101,13 +101,19 @@ rmse <- function(m, data_val) {
     return(sqrt(mean((data_val$y - predict(m, newdata = data_val))^2)))
 }
 
-(rmse_comp <- 
-        data.frame(
-            Method = c("RWNN", "sp-RWNN", "Pruning", "Bagging", "Boosting", "Stacking", "L-Stacking", "ed-RWNN"),
-            RMSE = sapply(list(m_rwnn, m_sprwnn, m_rwnn_p, m_bag, m_boost, m_stack, m_stack_p, m_ed), rmse, data_val = example_val)
-        )
+data.frame(
+    Method = c("RWNN", "sp-RWNN", "Pruning", "Bagging", "Boosting", "Stacking", "L-Stacking", "ed-RWNN"),
+    RMSE = sapply(list(m_rwnn, m_sprwnn, m_rwnn_p, m_bag, m_boost, m_stack, m_stack_p, m_ed), rmse, data_val = example_val)
 )
-
+#>       Method      RMSE
+#> 1       RWNN 0.2394453
+#> 2    sp-RWNN 0.3442116
+#> 3    Pruning 0.2734863
+#> 4    Bagging 0.2758818
+#> 5   Boosting 0.3376920
+#> 6   Stacking 0.1357602
+#> 7 L-Stacking 0.1357602
+#> 8    ed-RWNN 0.1328053
 ```
 
 For classification, the response should be a `factor` (or `type = "classification"` should be set). The predictions are the scores of each class, which can be turned into class labels by setting `class = "classify"`. 
@@ -121,6 +127,11 @@ m_class <- rwnn(Species ~ ., data = iris_train, n_hidden = 50, lambda = 0.01)
 p_class <- predict(m_class, newdata = iris_val, class = "classify")
 
 table(Predicted = p_class, Observed = iris_val$Species)
+#>             Observed
+#> Predicted    setosa versicolor virginica
+#>   setosa         18          0         0
+#>   versicolor      0         24         0
+#>   virginica       0          0        18
 ```
 
 Hyper-parameters can be optimised by the `caret` package using their generic interface. The following is an example optimising the hyper-parameters of a boosted RWNN. 
