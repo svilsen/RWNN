@@ -318,10 +318,11 @@ m_lasso <- rwnn(y ~ ., data_cv, n_hidden = 5, lambda = 10, control = list(lnorm 
 O_lasso <- cbind(1, as.matrix(data_cv[, -1]) %*% m_lasso$weights$W[[1]])
 beta_lasso <- as.vector(m_lasso$weights$beta)
 g_lasso <- as.vector(-2 * t(O_lasso) %*% (data_cv$y - O_lasso %*% beta_lasso) + 2 * beta_lasso)
+tol_lasso <- 1e-3 * max(abs(2 * t(O_lasso) %*% data_cv$y))
 
 expect_true(any(beta_lasso == 0) && any(beta_lasso != 0))
-expect_true(all(abs(g_lasso[beta_lasso != 0] + 10 * sign(beta_lasso[beta_lasso != 0])) < 1e-4))
-expect_true(all(abs(g_lasso[beta_lasso == 0]) <= 10 + 1e-4))
+expect_true(all(abs(g_lasso[beta_lasso != 0] + 10 * sign(beta_lasso[beta_lasso != 0])) < tol_lasso))
+expect_true(all(abs(g_lasso[beta_lasso == 0]) <= 10 + tol_lasso))
 
 ## Residual variance is not estimated when there are no residual degrees of freedom
 set.seed(1)

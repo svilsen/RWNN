@@ -10,12 +10,12 @@ arma::colvec coordinate_descent(const arma::mat & O, const arma::colvec & y,
 
     int i = 0;
     bool converged = false;
-    double e_new, beta_max;
+    double e_new;
+    const double y_ss = arma::dot(y, y);
     arma::colvec beta = beta0;
     arma::colvec residual = y - O * beta;
     while (!converged) {
         e_new = 0.0;
-        beta_max = 0.0;
         for (int j = 0; j < p; j++) {
             double beta_j = beta[j];
             double rho_j = arma::dot(O.col(j), residual) + o[j] * beta_j;
@@ -33,20 +33,16 @@ arma::colvec coordinate_descent(const arma::mat & O, const arma::colvec & y,
                 residual -= (beta[j] - beta_j) * O.col(j);
             }
 
-            if (std::abs(beta[j] - beta_j) > e_new) {
-                e_new = std::abs(beta[j] - beta_j);
-            }
-
-            if (std::abs(beta[j]) > beta_max) {
-                beta_max = std::abs(beta[j]);
+            if (z[j] * (beta[j] - beta_j) * (beta[j] - beta_j) > e_new) {
+                e_new = z[j] * (beta[j] - beta_j) * (beta[j] - beta_j);
             }
         }
 
-        converged = (e_new < 1e-8 * std::max(1.0, beta_max)) || (i > 1000);
+        converged = (e_new <= 1e-7 * y_ss) || (i > 1000);
         i++;
     }
 
-    if (e_new >= 1e-8 * std::max(1.0, beta_max)) {
+    if (e_new > 1e-7 * y_ss) {
         Rcpp::warning("The coordinate descent used to estimate the output weights did not converge; consider increasing 'lambda'.");
     }
 
@@ -91,7 +87,10 @@ Rcpp::List estimate_output_weights(const arma::mat & O, const arma::mat & y, con
         }
     }
     else {
-        beta = arma::zeros(p, d);
+        const arma::mat & OT = arma::trans(O);
+        const arma::mat & I1 = arma::eye(p, p);
+        const arma::mat & OTO = OT * O;
+        beta = arma::solve(OTO + I1, OT * y, arma::solve_opts::likely_sympd);
         for (int i = 0; i < d; i++) {
             const arma::colvec & y_i = y.col(i);
             const arma::colvec & beta0_i = beta.col(i);
