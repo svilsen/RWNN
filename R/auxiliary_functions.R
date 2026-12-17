@@ -49,7 +49,7 @@ orthonormal <- function(M) {
 }
 
 random_orthonormal <- function(w, nr_rows, X, W_hidden, n_hidden, activation, bias_hidden) {
-    W <- matrix(runif(n_hidden[w] * nr_rows), nrow = n_hidden[w])
+    W <- matrix(runif(n_hidden[w] * nr_rows, -1, 1), nrow = n_hidden[w])
     W <- orthonormal(W)
     
     if (nr_rows > n_hidden[w]) {
@@ -138,14 +138,14 @@ predict.RWNN <- function(object, ...) {
         newH <- newH[[length(newH)]]
     }
     
-    ## Estimate parameters in output layer
-    if (object$bias$beta) {
-        newH <- cbind(1, newH)
-    }
-    
+    ## Output layer: same column order as when fitting, i.e., [1, X, H]
     newO <- newH
     if (object$combined$X) {
-        newO <- cbind(newH, newdata)
+        newO <- cbind(newdata, newH)
+    }
+    
+    if (object$bias$beta) {
+        newO <- cbind(1, newO)
     }
     
     newy <- newO %*% object$weights$beta
@@ -313,7 +313,7 @@ predict.ERWNN <- function(object, ...) {
         N <- sum(abs(object$weights) > 1e-8)
         W <- (N - 1) * sum(object$weights) / N
         
-        s_new <- (y_sq_new - y_new^2) / W
+        s_new <- sqrt(pmax(y_sq_new - y_new^2, 0) / W)
         return(s_new)
     }
     else {

@@ -117,13 +117,14 @@ stack_rwnn_matrix <- function(X, y, n_hidden = c(), lambda = NULL, B = 100, opti
                 H <- H[[length(H)]]
             }
             
-            if (object_b$bias$beta) {
-                H <- cbind(1, H)
-            }
-            
+            ## Same column order as rwnn and predict, i.e., [1, X, H]
             O <- H
             if (object_b$combined$X) {
-                O <- cbind(X, H)
+                O <- cbind(X, O)
+            }
+            
+            if (object_b$bias$beta) {
+                O <- cbind(1, O)
             }
             
             if (loocv) {

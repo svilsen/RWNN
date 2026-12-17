@@ -807,7 +807,7 @@ reduce_network.RWNN <- function(object, method, retrain = NULL, ...) {
     
     ##
     if (is.null(retrain) | !is.logical(retrain)) {
-        if (method %in% c("output")) {
+        if (!is.function(method) && method %in% c("output")) {
             retrain <- TRUE
         }
         else {
@@ -831,7 +831,12 @@ reduce_network.RWNN <- function(object, method, retrain = NULL, ...) {
     }
     
     ##
-    if (method %in% c("mag", "magnitide", "glbl", "global")) {
+    if (is.function(method)) {
+        ## User-defined pruning method
+        object_list <- list(object = object, X = X, y = y) |> append(dots)
+        object <- do.call(method, object_list)
+    }
+    else if (method %in% c("mag", "magnitide", "glbl", "global")) {
         ## Weight pruning method: Reducing the number of hidden-weights based on magnitude (globally).
         object <- reduce_network_global(object = object, p = dots[["p"]])
     }
@@ -871,10 +876,6 @@ reduce_network.RWNN <- function(object, method, retrain = NULL, ...) {
         ## Removing '0' weights from the output-layer.
         object <- reduce_network_output(object = object, tolerance = dots[["tolerance"]])
     } 
-    else if (is.function(method)) {
-        object_list <- list(object = object, X = X, y = y) |> append(dots)
-        object <- do.call(method, object_list)
-    }
     else {
         stop("'method' is either not implemented, or not a function.")
     }
@@ -959,7 +960,7 @@ reduce_network.ERWNN <- function(object, method, retrain = NULL, ...) {
         dots[["tolerance"]] <- 1e-8
     }
     
-    if (method %in% c("stack", "stacking")) {
+    if (!is.function(method) && method %in% c("stack", "stacking")) {
         if (object$method != "stacking") {
             stop("Setting 'method' to 'stacking' is only meant for stacking ensemble models.")
         }

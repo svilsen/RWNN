@@ -72,14 +72,14 @@ ed_rwnn_matrix <- function(X, y, n_hidden, lambda = 0, method = NULL, type = NUL
         rwnn_i$weights$W <- rwnn_i$weights$W[seq_len(i)]
         
         ## Estimate parameters in output layer
-        H_i <- H[[i]]
-        if (control$bias_output) {
-            H_i <- cbind(1, H_i)
-        }
-        
-        O_i <- H_i
+        ## Same column order as rwnn and predict, i.e., [1, X, H]
+        O_i <- H[[i]]
         if (control$combine_input) {
             O_i <- cbind(X, O_i)
+        }
+        
+        if (control$bias_output) {
+            O_i <- cbind(1, O_i)
         }
         
         W_i <- estimate_output_weights(O_i, y, control$lnorm, lambda)
