@@ -16,7 +16,5 @@ Authors:
   \item Søren B. Vilsen \email{svilsen@mp.aau.dk}
 }
 
-
-Søren B. Vilsen <svilsen@mp.aau.dk>
 }
 \keyword{internal}

@@ -3,8 +3,6 @@
 
 #' @title RWNN: Random Weight Neural Networks
 #'
-#' @author Søren B. Vilsen <svilsen@mp.aau.dk>
-#' 
 #' @importFrom Rcpp evalCpp
 #' 
 #' @importFrom stats coef cor predict runif sd rnorm pnorm dnorm quantile terms model.matrix model.response model.frame as.formula delete.response prcomp
