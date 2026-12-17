@@ -44,7 +44,7 @@ stack_rwnn(
 
 \item{optimise}{TRUE/FALSE: Should the stacking weights be optimised (or should the stack just predict the average)?}
 
-\item{folds}{The number of folds used when optimising the stacking weights (see \code{optimise} argument).}
+\item{folds}{The number of folds used when optimising the stacking weights (see \code{optimise} argument). If \code{NULL} (or smaller than 1), the weights are optimised using closed-form leave-one-out cross-validation, which requires \code{lnorm = "l2"} (the default) in the \code{control} list.}
 
 \item{method}{The penalisation type passed to \link{ae_rwnn}. Set to \code{NULL} (default), \code{"l1"}, or \code{"l2"}. If \code{NULL}, \link{rwnn} is used as the base learner.}
 

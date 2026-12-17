@@ -337,3 +337,6 @@ expect_equal(as.vector(predict(m_rankdef)), as.vector(fitted(lm(y ~ ., data_cv))
 ## LOOCV is undefined when the output layer interpolates the data
 set.seed(1)
 expect_error(stack_rwnn(y ~ ., data_cv[1:10, ], n_hidden = n_hidden, lambda = 0, B = 2, optimise = TRUE, folds = NULL), "leave-one-out cross-validation is undefined")
+
+## Closed-form LOOCV is not available for l1 regularised output weights
+expect_error(stack_rwnn(y ~ ., data_cv, n_hidden = 5, lambda = lambda, B = 2, optimise = TRUE, folds = NULL, control = list(lnorm = "l1")), "not available when 'lnorm' is 'l1'")
